@@ -1,0 +1,278 @@
+.isamar-footer {
+  background-color: #FFFFFF;
+  border-top: 1px solid #EFE6E4;
+  transition: box-shadow 0.3s ease;
+}
+
+.isamar-footer.is-scrolled {
+  box-shadow: 0 -8px 24px rgba(90, 20, 25, 0.08);
+}
+
+.isamar-footer__banner {
+  position: relative;
+  min-height: 196px;
+  background: linear-gradient(90deg, #FBF6F5 0%, #FDFBFA 55%, #FFFFFF 100%);
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  overflow: hidden;
+  padding-right: 32px;
+  transition: min-height 0.3s ease;
+}
+
+.isamar-footer.is-scrolled .isamar-footer__banner {
+  min-height: 162px;
+}
+
+.isamar-footer__crochet-side {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 196px;
+  transition: height 0.3s ease;
+}
+
+.isamar-footer.is-scrolled .isamar-footer__crochet-side {
+  height: 162px;
+}
+
+.isamar-footer__crochet-clip {
+  width: 280px;
+  height: 100%;
+  overflow: hidden;
+  clip-path: ellipse(86% 114% at 8% 50%);
+}
+
+.isamar-footer__crochet-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.isamar-footer__crochet-arc {
+  position: relative;
+  margin-left: -24px;
+  width: 52px;
+  height: 100%;
+  pointer-events: none;
+}
+
+.isamar-footer__hero-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 38px;
+  flex: 1;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.isamar-footer__brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.isamar-footer__brand-name {
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #5A1419;
+}
+
+.isamar-footer__brand-tag {
+  margin-top: 6px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #5A1419;
+}
+
+.isamar-footer__brand-name--sm {
+  font-size: 1.55rem;
+}
+
+.isamar-footer__brand-tag--sm {
+  margin-top: 3px;
+  font-size: 0.45rem;
+  letter-spacing: 0.16em;
+}
+
+.isamar-footer__v-divider {
+  width: 1px;
+  height: 76px;
+  background-color: rgba(90, 20, 25, 0.25);
+  flex-shrink: 0;
+}
+
+.isamar-footer__v-divider--sm {
+  height: 36px;
+}
+
+.isamar-footer__slogan-block {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.isamar-footer__slogan {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: #5A1419;
+}
+
+.isamar-footer__slogan-curve {
+  width: 175px;
+  height: 18px;
+  margin-top: 4px;
+  margin-left: 14px;
+  display: block;
+}
+
+.isamar-footer__bottom {
+  background-color: #FFFFFF;
+  border-top: 1px solid #F2ECEA;
+  padding: 16px 24px;
+}
+
+.isamar-footer__bottom-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  flex-wrap: wrap;
+}
+
+.isamar-footer__bottom-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.isamar-footer__links {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+}
+
+.isamar-footer__links a {
+  position: relative;
+  display: inline-block;
+  padding: 4px 2px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #5A1419;
+  text-decoration: none;
+}
+
+.isamar-footer__links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background-color: #5A1419;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
+.isamar-footer__links a:hover::after {
+  transform: scaleX(1);
+}
+
+.isamar-footer__social {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.isamar-footer__social-link {
+  color: #5A1419;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.isamar-footer__social-link:hover {
+  transform: translateY(-2px);
+  opacity: 0.78;
+}
+
+@media (max-width: 768px) {
+  .isamar-footer__banner {
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 24px;
+    gap: 16px;
+    min-height: auto;
+  }
+
+  .isamar-footer__crochet-side {
+    height: 120px;
+  }
+
+  .isamar-footer__crochet-clip {
+    width: 210px;
+    clip-path: inset(0 round 16px);
+  }
+
+  .isamar-footer__crochet-arc {
+    display: none;
+  }
+
+  .isamar-footer__hero-copy {
+    flex-direction: column;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .isamar-footer__v-divider {
+    width: 64px;
+    height: 1px;
+  }
+
+  .isamar-footer__v-divider--sm {
+    display: none;
+  }
+
+  .isamar-footer__slogan-block {
+    align-items: center;
+  }
+
+  .isamar-footer__slogan {
+    text-align: center;
+    font-size: 1.25rem;
+  }
+
+  .isamar-footer__slogan-curve {
+    margin-left: 0;
+  }
+
+  .isamar-footer__bottom-inner {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .isamar-footer__links {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+}

@@ -11,3 +11,12 @@ export async function obtenerProductos() {
   const data = await response.json();
   return Array.isArray(data.productos) ? data.productos : [];
 }
+
+export async function obtenerConfiguracionTienda() {
+  const response = await fetch(`${API_BASE_URL}/api/configuracion/`);
+  if (!response.ok) {
+    return null;
+  }
+  const data = await response.json();
+  return data?.configuracion || null;
+}
