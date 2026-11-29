@@ -1,0 +1,22 @@
+﻿# Dependencias y compilados
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+build/
+
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+*.log
+.env
+.env.*
+
+# Carpetas auxiliares locales
+_zip_extraido/
+.vite/
+frontend/.vite/
+.DS_Store
+Thumbs.db

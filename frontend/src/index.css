@@ -1,0 +1,356 @@
+@font-face {
+  font-family: "Scaver";
+  src: url("./assets/fuentes/Scaver.woff2") format("woff2"),
+       url("./assets/fuentes/Scaver.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("./assets/fuentes/DMSans-Variable.woff2") format("woff2"),
+       url("./assets/fuentes/DMSans-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --vino-oscuro: #460809;
+  --rojo-editorial: #C10007;
+  --tierra-calida: #5E3125;
+  --fondo-papel: #FAF7F5;
+  --superficie-card: #FFFFFF;
+  --borde-suave: #E7DDD8;
+  --texto-principal: #241210;
+  --texto-secundario: #6A534E;
+  --fuente-display: "Scaver", "Playfair Display", Georgia, serif;
+  --fuente-cuerpo: "DM Sans", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--fondo-papel);
+  color: var(--texto-principal);
+  font-family: var(--fuente-cuerpo);
+}
+
+.isamar-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(250, 247, 245, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--borde-suave);
+}
+
+.isamar-header__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.isamar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.isamar-brand__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background-color: var(--rojo-editorial);
+}
+
+.isamar-brand__name {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--vino-oscuro);
+}
+
+.isamar-brand__tagline {
+  margin: 0;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  color: var(--texto-secundario);
+}
+
+.isamar-nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.isamar-nav a {
+  text-decoration: none;
+  color: var(--texto-principal);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.isamar-nav a:hover {
+  color: var(--rojo-editorial);
+}
+
+.isamar-search input {
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde-suave);
+  background: var(--superficie-card);
+  color: var(--texto-principal);
+  font-family: var(--fuente-cuerpo);
+  font-size: 0.88rem;
+  min-width: 190px;
+}
+
+.isamar-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+}
+
+.isamar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.isamar-heading {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-size: 2rem;
+  color: var(--vino-oscuro);
+}
+
+.isamar-subheading {
+  margin: 0.25rem 0 0;
+  color: var(--texto-secundario);
+  font-size: 0.92rem;
+}
+
+.isamar-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.isamar-filter-btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde-suave);
+  background: var(--superficie-card);
+  color: var(--texto-principal);
+  font-family: var(--fuente-cuerpo);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.isamar-filter-btn--active {
+  background: var(--vino-oscuro);
+  border-color: var(--vino-oscuro);
+  color: #FFFFFF;
+}
+
+.isamar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 1.5rem;
+}
+
+.isamar-card {
+  background: var(--superficie-card);
+  border: 1px solid var(--borde-suave);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.isamar-card__media {
+  position: relative;
+  aspect-ratio: 4 / 4.4;
+  background: #F3ECE8;
+  overflow: hidden;
+}
+
+.isamar-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.isamar-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--texto-secundario);
+  font-size: 0.88rem;
+}
+
+.isamar-badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  background: var(--tierra-calida);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+}
+
+.isamar-detail-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--texto-principal);
+  border: 1px solid var(--borde-suave);
+  border-radius: 6px;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.75rem;
+  font-family: var(--fuente-cuerpo);
+  cursor: pointer;
+}
+
+.isamar-card__body {
+  padding: 1rem 1.05rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+}
+
+.isamar-card__category {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--tierra-calida);
+}
+
+.isamar-card__title {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-size: 1.15rem;
+  color: var(--texto-principal);
+}
+
+.isamar-card__price {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--vino-oscuro);
+}
+
+.isamar-variants {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+}
+
+.isamar-variants__label {
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+}
+
+.isamar-variants__label strong {
+  color: var(--texto-principal);
+  font-weight: 600;
+}
+
+.isamar-variants__empty {
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+}
+
+.isamar-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.isamar-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1px rgba(36, 18, 16, 0.25);
+  cursor: pointer;
+  padding: 0;
+}
+
+.isamar-swatch--active {
+  box-shadow: 0 0 0 2px var(--vino-oscuro);
+  transform: scale(1.08);
+}
+
+.isamar-card__extra {
+  margin-top: 0.25rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--borde-suave);
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+}
+
+.isamar-card__extra p {
+  margin: 0.25rem 0;
+}
+
+.isamar-wa-btn {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background-color: var(--vino-oscuro);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 0.68rem 0.9rem;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.isamar-wa-btn:hover {
+  background-color: var(--rojo-editorial);
+}
+
+.isamar-status {
+  padding: 1rem 0;
+  color: var(--texto-secundario);
+}
+
+.isamar-status--error {
+  color: var(--rojo-editorial);
+  font-weight: 600;
+}
+
+.isamar-brand__logo {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--borde-suave);
+}
