@@ -151,26 +151,62 @@ body {
 }
 
 .isamar-filter-btn {
-  padding: 0.45rem 0.9rem;
+  padding: 0.48rem 0.95rem;
   border-radius: 999px;
   border: 1px solid var(--borde-suave);
   background: var(--superficie-card);
   color: var(--texto-principal);
   font-family: var(--fuente-cuerpo);
   font-size: 0.84rem;
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
-.isamar-filter-btn--active {
-  background: var(--vino-oscuro);
-  border-color: var(--vino-oscuro);
+.isamar-filter-btn:hover,
+.isamar-filter-btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--isamar-rojo);
+  background: var(--isamar-crema);
+  color: var(--isamar-vino);
+  box-shadow:
+    0 6px 16px rgba(70, 8, 9, 0.14),
+    4px 4px 0 rgba(193, 0, 7, 0.18),
+    -4px -2px 0 rgba(94, 49, 37, 0.14);
+}
+
+.isamar-filter-btn--active,
+.isamar-filter-btn--active:hover {
+  background: var(--isamar-vino);
+  border-color: var(--isamar-vino);
   color: #FFFFFF;
+  box-shadow:
+    0 8px 20px rgba(70, 8, 9, 0.24),
+    4px 4px 0 rgba(193, 0, 7, 0.28),
+    -3px -2px 0 rgba(94, 49, 37, 0.22);
 }
 
 .isamar-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1.5rem;
+}
+
+@media (max-width: 767px) {
+  .isamar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .isamar-filter-btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.78rem;
+  }
 }
 
 .isamar-card {
@@ -353,4 +389,19 @@ body {
   object-fit: cover;
   border-radius: 8px;
   border: 1px solid var(--borde-suave);
+}
+
+
+/* === FORZAR 2 COLUMNAS EN MOVIL === */
+@media (max-width: 767px) {
+  .isamar-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+  }
+
+  .isamar-grid > * {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
 }

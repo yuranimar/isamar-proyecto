@@ -1,16 +1,26 @@
-﻿.isamar-card {
+.isamar-card {
   background: var(--isamar-blanco);
   border: 1px solid var(--isamar-borde);
   border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   box-shadow: var(--shadow-card);
-  transition: border-color var(--transition-fast), transform var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
-.isamar-card:hover {
-  border-color: var(--isamar-vino);
+.isamar-card:hover,
+.isamar-card:focus-within {
+  transform: translateY(-4px);
+  border-color: var(--isamar-rojo);
+  box-shadow:
+    0 14px 30px rgba(70, 8, 9, 0.14),
+    7px 7px 0 rgba(193, 0, 7, 0.18),
+    -6px 5px 0 rgba(94, 49, 37, 0.15);
 }
 
 .isamar-card__media {
@@ -29,44 +39,64 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: transform 0.35s ease;
+}
+
+.isamar-card:hover .isamar-card__img {
+  transform: scale(1.03);
 }
 
 .isamar-card__badge {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  font-size: 0.72rem;
+  top: 10px;
+  left: 10px;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 5px 10px;
+  padding: 4px 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   color: var(--isamar-vino);
-  border: 1px solid rgba(70, 8, 9, 0.15);
 }
 
 .isamar-card__body {
-  padding: 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   flex: 1;
+  min-width: 0;
 }
 
 .isamar-card__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .isamar-card__categoria {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--isamar-cafe);
+}
+
+.isamar-card__detail-link {
+  background: transparent;
+  border: none;
+  font-size: 0.78rem;
   font-weight: 600;
+  color: var(--isamar-vino);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.isamar-card__detail-link:hover {
+  color: var(--isamar-rojo);
 }
 
 .isamar-card__precio {
@@ -77,24 +107,22 @@
 
 .isamar-card__titulo {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   line-height: 1.25;
   color: var(--isamar-vino);
-  font-weight: 600;
 }
 
 .isamar-card__swatches-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 2px;
+  gap: 6px;
 }
 
 .isamar-card__color-label {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--isamar-texto-suave);
 }
 
@@ -106,80 +134,134 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
 }
 
 .isamar-swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(0, 0, 0, 0.16);
-  background: transparent;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--isamar-borde);
   padding: 2px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  background: var(--isamar-blanco);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .isamar-swatch:hover {
-  transform: scale(1.08);
+  transform: scale(1.1);
+  box-shadow: 0 3px 10px rgba(70, 8, 9, 0.2);
 }
 
 .isamar-swatch.is-active {
   border-color: var(--isamar-vino);
-  border-width: 2px;
-  transform: scale(1.1);
+  box-shadow: 0 0 0 2px rgba(193, 0, 7, 0.22);
 }
 
 .isamar-swatch__dot {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  background-color: var(--swatch-color);
+  border-radius: 999px;
+  background-color: var(--swatch-color, #460809);
   display: block;
 }
 
 .isamar-card__actions {
   margin-top: auto;
-  padding-top: 8px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
 .isamar-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 14px;
+  padding: 9px 12px;
   border-radius: var(--radius-sm);
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast),
-    border-color var(--transition-fast);
+  border: 1px solid transparent;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .isamar-btn--primary {
   background-color: var(--isamar-vino);
   color: var(--isamar-blanco);
-  border: 1px solid var(--isamar-vino);
 }
 
 .isamar-btn--primary:hover {
   background-color: var(--isamar-rojo);
   border-color: var(--isamar-rojo);
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 14px rgba(193, 0, 7, 0.24),
+    3px 3px 0 rgba(70, 8, 9, 0.22);
 }
 
-.isamar-btn--ghost {
+.isamar-btn--outline {
   background-color: transparent;
-  color: var(--isamar-negro);
-  border: 1px solid var(--isamar-borde);
+  border-color: var(--isamar-borde);
+  color: var(--isamar-vino);
 }
 
-.isamar-btn--ghost:hover {
+.isamar-btn--outline:hover {
   border-color: var(--isamar-vino);
-  color: var(--isamar-vino);
+  background-color: var(--isamar-crema);
+  box-shadow: 0 4px 12px rgba(70, 8, 9, 0.12);
+}
+
+@media (max-width: 767px) {
+  .isamar-card__media {
+    aspect-ratio: 1 / 1.15;
+    padding: 6px;
+  }
+
+  .isamar-card__badge {
+    top: 6px;
+    left: 6px;
+    font-size: 0.62rem;
+    padding: 3px 7px;
+  }
+
+  .isamar-card__body {
+    padding: 10px;
+    gap: 7px;
+  }
+
+  .isamar-card__categoria {
+    font-size: 0.66rem;
+  }
+
+  .isamar-card__titulo {
+    font-size: 0.98rem;
+  }
+
+  .isamar-card__precio {
+    font-size: 0.88rem;
+  }
+
+  .isamar-card__color-label {
+    font-size: 0.74rem;
+  }
+
+  .isamar-swatch {
+    width: 20px;
+    height: 20px;
+  }
+
+  .isamar-btn {
+    padding: 7px 8px;
+    font-size: 0.75rem;
+    gap: 5px;
+  }
 }
