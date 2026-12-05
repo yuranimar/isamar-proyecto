@@ -8,6 +8,8 @@ import CrochetCartDrawer, { CrochetBagIcon } from "./components/CrochetCartDrawe
 import { CategoryBadgeIcon } from "./components/CategoryIcons";
 import { resolveAssetUrl } from "./utils/assetUrl";
 import { capitalizarTexto } from "./utils/formatoTexto";
+import HeroInfiniteLoop from "./components/HeroInfiniteLoop";
+import { COLECCIONES_RESPALDO_ISAMAR } from "./data/coleccionesRespaldo";
 import "./sections/Header.css";
 import "./sections/HeroLookbook.css";
 
@@ -22,6 +24,7 @@ export default function App() {
   const [configTienda, setConfigTienda] = useState(null);
   const [seleccion, setSeleccion] = useState(null);
   const [categoriaActiva, setCategoriaActiva] = useState("Todos");
+  const [coleccionActiva, setColeccionActiva] = useState("Todas");
   const [busqueda, setBusqueda] = useState("");
   const [busquedaAbierta, setBusquedaAbierta] = useState(false);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
@@ -84,17 +87,85 @@ export default function App() {
     }
   }, [busquedaAbierta]);
 
-  const categorias = useMemo(() => {
-    const base = ["Todos", "Bolsos", "Cosmetiqueras", "Accesorios"];
-    const extras = productos
-      .map((p) => capitalizarTexto(p.categoria || ""))
-      .filter(
-        (c) =>
-          c &&
-          !["bolsos", "cosmetiqueras", "accesorios"].includes(c.toLowerCase())
+  const catalogoEfectivo = useMemo(() => {
+    const baseApi = Array.isArray(productos) ? productos : [];
+    const combinados = [...baseApi];
+    const claves = new Set(
+      baseApi.map((item) => {
+        const idPart = (item.id ?? "").toString().trim().toLowerCase();
+        const nomPart = (item.nombre ?? "").toString().trim().toLowerCase();
+        const colPart = (item.coleccion_nombre ?? "").toString().trim().toLowerCase();
+        return `${idPart}__${nomPart}__${colPart}`;
+      })
+    );
+
+    COLECCIONES_RESPALDO_ISAMAR.forEach((item) => {
+      const colRespaldo = (item.coleccion_nombre || "").trim().toLowerCase();
+      const yaTieneColeccion = baseApi.some(
+        (p) => (p.coleccion_nombre || "").trim().toLowerCase() === colRespaldo
       );
-    return [...base, ...Array.from(new Set(extras))];
+      const clave = `${String(item.id || "").toLowerCase()}__${String(item.nombre || "").toLowerCase()}__${colRespaldo}`;
+      if (!yaTieneColeccion && !claves.has(clave)) {
+        combinados.push(item);
+      }
+    });
+
+    return combinados;
   }, [productos]);
+
+  const categorias = useMemo(() => {
+    const dinamicas = catalogoEfectivo
+      .map((p) => capitalizarTexto((p.categoria || "").trim()))
+      .filter(Boolean);
+    const unicas = Array.from(new Set(dinamicas));
+    return ["Todos", ...unicas];
+  }, [catalogoEfectivo]);
+
+  const coleccionesDisponibles = useMemo(() => {
+    const mapa = new Map();
+    const catFiltro = categoriaActiva === "Todos" ? "" : categoriaActiva.trim().toLowerCase();
+    const coleccionesOcultas = new Set([
+      "primera colección",
+      "primera coleccion",
+      "esenciales de tocador",
+    ]);
+
+    catalogoEfectivo.forEach((p) => {
+      const nombreCol = (p.coleccion_nombre || "").trim();
+      if (!nombreCol || coleccionesOcultas.has(nombreCol.toLowerCase())) return;
+      if (!nombreCol) return;
+
+      const catProd = (p.categoria || "").trim().toLowerCase();
+      const catCol = (p.coleccion_categoria || "").trim().toLowerCase();
+
+      if (catFiltro) {
+        const coincidePorProducto = catProd === catFiltro;
+        const coincidePorColeccion = catCol && catCol === catFiltro;
+        if (!coincidePorProducto && !coincidePorColeccion) return;
+      }
+
+      const clave = nombreCol.toLowerCase();
+      if (!mapa.has(clave)) {
+        mapa.set(clave, {
+          nombre: capitalizarTexto(nombreCol),
+          subtitulo: p.coleccion_subtitulo || "",
+          imagenUrl: p.coleccion_imagen_url || "",
+          categoria: p.coleccion_categoria || p.categoria || "",
+        });
+      }
+    });
+
+    return Array.from(mapa.values());
+  }, [catalogoEfectivo, categoriaActiva]);
+
+  const coleccionSeleccionadaObj = useMemo(() => {
+    if (coleccionActiva === "Todas") return null;
+    return (
+      coleccionesDisponibles.find(
+        (c) => c.nombre.toLowerCase() === coleccionActiva.toLowerCase()
+      ) || null
+    );
+  }, [coleccionActiva, coleccionesDisponibles]);
 
   const handleAgregarAlCarrito = (producto, variante) => {
     const colorNombre = variante?.color || "Original";
@@ -154,25 +225,33 @@ export default function App() {
   const termino = busqueda.trim().toLowerCase();
 
   const productosFiltrados = useMemo(() => {
-    return productos.filter((p) => {
+    return catalogoEfectivo.filter((p) => {
       const catProd = (p.categoria || "").toLowerCase();
+      const colProd = (p.coleccion_nombre || "").toLowerCase();
+
       const coincideCategoria =
         categoriaActiva === "Todos"
           ? true
           : catProd === categoriaActiva.toLowerCase();
 
-      if (!coincideCategoria) return false;
+      const coincideColeccion =
+        coleccionActiva === "Todas"
+          ? true
+          : colProd === coleccionActiva.toLowerCase();
+
+      if (!coincideCategoria || !coincideColeccion) return false;
       if (!termino) return true;
 
       const coincideNombre = (p.nombre || "").toLowerCase().includes(termino);
       const coincideCatTexto = catProd.includes(termino);
+      const coincideColTexto = colProd.includes(termino);
       const coincideColor = (p.variantesColor || []).some((v) =>
         (v.color || "").toLowerCase().includes(termino)
       );
 
-      return coincideNombre || coincideCatTexto || coincideColor;
+      return coincideNombre || coincideCatTexto || coincideColTexto || coincideColor;
     });
-  }, [productos, categoriaActiva, termino]);
+  }, [catalogoEfectivo, categoriaActiva, coleccionActiva, termino]);
 
   const handleSubmitBusqueda = (e) => {
     e.preventDefault();
@@ -255,24 +334,126 @@ export default function App() {
           </div>
         </div>
 
-        <div className="isamar-hero__visual">
-          <img
-            src={fotoHero}
-            alt="Bolso Tejido Elegancia - Colección ISAMAR"
-            className="isamar-hero__img"
-            onError={(e) => {
-              if (e.currentTarget.src !== window.location.origin + fotoRespaldo) {
-                e.currentTarget.src = fotoRespaldo;
-              }
-            }}
-          />
-        </div>
+        <HeroInfiniteLoop imagenDestacada={configTienda?.imagen_portada_url || ""} />
       </section>
 
       <main
         id="catalogo"
         style={{ maxWidth: "1200px", margin: "0 auto", padding: "24px 20px 56px" }}
       >
+        {coleccionesDisponibles.length > 0 && (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+              marginBottom: "18px",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setColeccionActiva("Todas")}
+              style={{
+                padding: "7px 16px",
+                borderRadius: "999px",
+                fontSize: "0.82rem",
+                fontWeight: 600,
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+                cursor: "pointer",
+                border: coleccionActiva === "Todas" ? "1px solid #5E3125" : "1px solid #E5DDD9",
+                backgroundColor: coleccionActiva === "Todas" ? "#5E3125" : "#FAF8F7",
+                color: coleccionActiva === "Todas" ? "#FFFFFF" : "#460809",
+              }}
+            >
+              Todas las colecciones
+            </button>
+            {coleccionesDisponibles.map((col) => {
+              const activa = coleccionActiva.toLowerCase() === col.nombre.toLowerCase();
+              return (
+                <button
+                  key={col.nombre}
+                  type="button"
+                  onClick={() => setColeccionActiva(col.nombre)}
+                  style={{
+                    padding: "7px 18px",
+                    borderRadius: "999px",
+                    fontSize: "0.82rem",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    border: activa ? "1px solid #5E3125" : "1px solid #E5DDD9",
+                    backgroundColor: activa ? "#5E3125" : "#FAF8F7",
+                    color: activa ? "#FFFFFF" : "#460809",
+                  }}
+                >
+                  {col.nombre}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {coleccionSeleccionadaObj && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "16px",
+              flexWrap: "wrap",
+              padding: "16px 20px",
+              marginBottom: "24px",
+              borderRadius: "14px",
+              border: "1px solid #EAE3E0",
+              backgroundColor: "#FAF8F7",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+              {coleccionSeleccionadaObj.imagenUrl && (
+                <img
+                  src={resolveAssetUrl(coleccionSeleccionadaObj.imagenUrl)}
+                  alt={coleccionSeleccionadaObj.nombre}
+                  style={{
+                    width: "64px",
+                    height: "64px",
+                    objectFit: "cover",
+                    borderRadius: "10px",
+                    border: "1px solid #E5DDD9",
+                  }}
+                />
+              )}
+              <div>
+                <h2 style={{ margin: 0, fontSize: "1.1rem", color: "#460809" }}>
+                  Colección: {coleccionSeleccionadaObj.nombre}
+                </h2>
+                {coleccionSeleccionadaObj.subtitulo && (
+                  <p style={{ margin: "4px 0 0", fontSize: "0.88rem", color: "#5E3125" }}>
+                    {coleccionSeleccionadaObj.subtitulo}
+                  </p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setColeccionActiva("Todas")}
+              style={{
+                background: "transparent",
+                border: "1px solid #460809",
+                color: "#460809",
+                borderRadius: "999px",
+                padding: "5px 14px",
+                fontSize: "0.82rem",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Ver todas
+            </button>
+          </div>
+        )}
+
         <div
           style={{
             display: "flex",
@@ -288,7 +469,10 @@ export default function App() {
               <button
                 key={cat}
                 type="button"
-                onClick={() => setCategoriaActiva(cat)}
+                onClick={() => {
+                    setCategoriaActiva(cat);
+                    setColeccionActiva("Todas");
+                  }}
                 style={{
                   padding: "10px 24px",
                   borderRadius: "999px",
@@ -392,6 +576,7 @@ export default function App() {
               onClick={() => {
                 setBusqueda("");
                 setCategoriaActiva("Todos");
+                setColeccionActiva("Todas");
               }}
               className="isamar-btn isamar-btn--primary"
             >
@@ -401,13 +586,7 @@ export default function App() {
         ) : (
           !cargando &&
           !error && (
-            <section
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-                gap: "24px",
-              }}
-            >
+            <section className="isamar-grid">
               {productosFiltrados.map((producto) => (
                 <ProductCard
                   key={producto.id}

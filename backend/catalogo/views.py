@@ -35,6 +35,7 @@ def _serializar_producto(request, producto):
         "coleccion_nombre": coleccion.nombre if coleccion else "",
         "coleccion_slug": coleccion.slug if coleccion else "",
         "coleccion_subtitulo": coleccion.subtitulo if coleccion else "",
+        "coleccion_imagen_url": _resolver_archivo_url(request, coleccion.imagen) if coleccion else "",
         "precio_cop": producto.precio_cop,
         "estado": producto.estado,
         "descripcion": producto.descripcion,

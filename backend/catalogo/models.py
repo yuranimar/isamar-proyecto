@@ -14,9 +14,11 @@ def _generar_slug_unico(instance, base_text, field_name="slug"):
 
 
 class Coleccion(models.Model):
+    categoria = models.CharField("Categoría", max_length=80, blank=True, default="")
     nombre = models.CharField("Nombre de la colección", max_length=120)
     slug = models.SlugField("Slug", unique=True, blank=True)
     subtitulo = models.CharField("Subtítulo de la sección", max_length=240, blank=True)
+    imagen = models.ImageField("Imagen de la colección", upload_to="colecciones/", blank=True, null=True)
     activa = models.BooleanField("Mostrar como sección", default=True)
     orden = models.PositiveIntegerField("Orden", default=0)
 
@@ -58,7 +60,7 @@ class Producto(models.Model):
     nombre = models.CharField("Nombre", max_length=120)
     slug = models.SlugField("Slug", unique=True, blank=True)
     categoria = models.CharField(
-        "Categoría", max_length=80, choices=CATEGORIAS, default="Bolsos"
+        "Categoría", max_length=80, default="Bolsos"
     )
     precio_cop = models.PositiveIntegerField("Precio (COP)")
     estado = models.CharField(
@@ -110,6 +112,53 @@ class VarianteColor(models.Model):
         ordering = ["id"]
         verbose_name = "Variante de color"
         verbose_name_plural = "Variantes de color"
+
+    def _inferir_hex_si_defecto(self):
+        if self.hex_color and self.hex_color.strip().lower() != "#460809":
+            return
+        nombre = (self.nombre_color or "").strip().lower()
+        mapa = {
+            "negro": "#1a1a1a",
+            "black": "#1a1a1a",
+            "blanco": "#f5f2eb",
+            "marfil": "#f4efe6",
+            "crema": "#efe6d5",
+            "beige": "#d8c3a5",
+            "arena": "#cbb594",
+            "cafe": "#5c3a21",
+            "café": "#5c3a21",
+            "miel": "#b57c3e",
+            "caramelo": "#9e5b28",
+            "vino": "#460809",
+            "burdeos": "#5e1620",
+            "rojo": "#9e1b24",
+            "rosa": "#d98a9c",
+            "palo de rosa": "#c88a8b",
+            "lila": "#9b7bb8",
+            "morado": "#5e3a78",
+            "azul": "#24476e",
+            "verde": "#2f5d46",
+            "gris": "#6e6e6e",
+            "dorado": "#c59b27",
+        }
+        for clave, hex_val in mapa.items():
+            if clave in nombre:
+                self.hex_color = hex_val
+                break
+
+    def save(self, *args, **kwargs):
+        self._inferir_hex_si_defecto()
+        super().save(*args, **kwargs)
+        if self.producto_id:
+            qs = VarianteColor.objects.filter(producto_id=self.producto_id)
+            if self.es_principal:
+                qs.exclude(pk=self.pk).filter(es_principal=True).update(es_principal=False)
+            elif not qs.filter(es_principal=True).exists():
+                primera = qs.order_by("id").first()
+                if primera:
+                    VarianteColor.objects.filter(pk=primera.pk).update(es_principal=True)
+                    if primera.pk == self.pk:
+                        self.es_principal = True
 
     def __str__(self):
         return f"{self.producto.nombre} - {self.nombre_color}"

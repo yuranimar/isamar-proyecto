@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { resolveAssetUrl } from "../utils/assetUrl";
 import { CrochetBagIcon } from "./CrochetCartDrawer";
 import "../sections/Header.css";
@@ -21,6 +22,7 @@ export default function Header({
   totalPiezas = 0,
   onAbrirCarrito,
 }) {
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const rutaLogo = resolveAssetUrl(
     logoSrc || "/assets/galeria/01_Logos/logo_isamar_principal.jpeg"
   );
@@ -31,8 +33,29 @@ export default function Header({
 
   return (
     <header className="isamar-header">
-      <div className="isamar-topbar">
-        Tejido a mano · Envíos a toda Colombia · Pedidos directos por WhatsApp
+      <div className="isamar-topbar" aria-label="Anuncios de la tienda">
+        <div className="isamar-topbar__track">
+          <div className="isamar-topbar__group">
+            <span>Tejido a mano</span>
+            <span className="isamar-topbar__sep" aria-hidden="true">•</span>
+            <span>Envíos a toda Colombia</span>
+            <span className="isamar-topbar__sep" aria-hidden="true">•</span>
+            <span>Pedidos directos por WhatsApp</span>
+            <span className="isamar-topbar__sep" aria-hidden="true">•</span>
+            <span>Piezas únicas en crochet</span>
+            <span className="isamar-topbar__sep" aria-hidden="true">•</span>
+          </div>
+          <div className="isamar-topbar__group" aria-hidden="true">
+            <span>Tejido a mano</span>
+            <span className="isamar-topbar__sep">•</span>
+            <span>Envíos a toda Colombia</span>
+            <span className="isamar-topbar__sep">•</span>
+            <span>Pedidos directos por WhatsApp</span>
+            <span className="isamar-topbar__sep">•</span>
+            <span>Piezas únicas en crochet</span>
+            <span className="isamar-topbar__sep">•</span>
+          </div>
+        </div>
       </div>
 
       <nav className="isamar-nav" aria-label="Navegación principal">
@@ -50,15 +73,24 @@ export default function Header({
           <span className="isamar-brand__title">ISAMAR</span>
         </a>
 
-        <ul className="isamar-nav__links">
+        <ul className={`isamar-nav__links ${menuAbierto ? "is-open" : ""}`}>
           {ENLACES_MENU.map((item) => (
             <li key={item.href}>
-              <a href={item.href}>{item.label}</a>
+              <a href={item.href} onClick={() => setMenuAbierto(false)}>{item.label}</a>
             </li>
           ))}
         </ul>
 
         <div className="isamar-nav__actions">
+          <button
+            type="button"
+            className="isamar-menu-toggle"
+            aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuAbierto}
+            onClick={() => setMenuAbierto((prev) => !prev)}
+          >
+            {menuAbierto ? "✕" : "☰"}
+          </button>
           <div className="isamar-nav__search">
             {busquedaAbierta && (
               <form

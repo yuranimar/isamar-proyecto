@@ -1,63 +1,129 @@
-﻿.isamar-hero {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 48px 20px 36px;
+.isamar-hero {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 36px;
+  grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.35fr);
+  gap: 32px;
   align-items: center;
+  padding: 36px clamp(20px, 4vw, 56px);
+  background-color: #ffffff;
+  color: #000000;
+  border-bottom: 1px solid #e7ded9;
+  overflow: hidden;
 }
 
 .isamar-hero__content {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.isamar-hero__eyebrow {
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--isamar-cafe);
+  max-width: 520px;
 }
 
 .isamar-hero__title {
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4vw, 3.2rem);
-  line-height: 1.12;
-  color: var(--isamar-vino);
+  margin: 0;
+  color: #460809;
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  line-height: 1.08;
 }
 
 .isamar-hero__text {
+  margin: 0;
+  color: #5e3125;
   font-size: 1rem;
-  line-height: 1.6;
-  color: var(--isamar-texto-suave);
-  max-width: 48ch;
+  line-height: 1.55;
 }
 
 .isamar-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 6px;
 }
 
 .isamar-hero__visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 100%;
-  min-height: 320px;
-  padding: 20px;
-  border-radius: 16px;
-  background: linear-gradient(160deg, #FAF7F5 0%, #F1E7E1 100%);
-  border: 1px solid rgba(70, 8, 9, 0.1);
-  box-shadow: 0 12px 28px rgba(70, 8, 9, 0.06);
-  overflow: hidden;
+  min-width: 0;
 }
 
-.isamar-hero__img {
+.isamar-hero-loop {
+  position: relative;
   width: 100%;
-  max-height: 460px;
-  height: auto;
-  object-fit: contain;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #faf6f4;
+  border: 1px solid #e7ded9;
+  padding: 12px 0;
+}
+
+.isamar-hero-loop__track {
+  display: flex;
+  width: max-content;
+  gap: 16px;
+  padding-left: 16px;
+  animation: isamarHeroMarquee 28s linear infinite;
+}
+
+.isamar-hero-loop:hover .isamar-hero-loop__track,
+.isamar-hero-loop:focus-within .isamar-hero-loop__track {
+  animation-play-state: paused;
+}
+
+.isamar-hero-loop__slide {
+  margin: 0;
+  flex: 0 0 clamp(220px, 26vw, 300px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #eadfd9;
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.isamar-hero-loop__img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 8px;
   display: block;
+}
+
+.isamar-hero-loop__caption {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #460809;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+@keyframes isamarHeroMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 860px) {
+  .isamar-hero {
+    grid-template-columns: 1fr;
+    padding: 28px 18px;
+  }
+
+  .isamar-hero-loop__slide {
+    flex: 0 0 clamp(190px, 68vw, 250px);
+  }
+
+  .isamar-hero-loop__img {
+    height: 205px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isamar-hero-loop__track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    padding-left: 0;
+    justify-content: center;
+  }
 }

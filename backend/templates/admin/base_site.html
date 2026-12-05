@@ -1,0 +1,334 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | ISAMAR Admin{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+  :root,
+  html[data-theme="light"],
+  html[data-theme="dark"],
+  html[data-theme="auto"] {
+    --isamar-vino: #460809;
+    --isamar-rojo: #C10007;
+    --isamar-crema: #FAF8F5;
+    --isamar-blanco: #FFFFFF;
+    --isamar-borde: #EAE3DC;
+    --isamar-cafe: #5E3125;
+    --isamar-negro: #000000;
+    --isamar-texto-suave: #5A524C;
+
+    /* Variables nativas de Django Admin */
+    --primary: #460809 !important;
+    --secondary: #460809 !important;
+    --accent: #FAF8F5 !important;
+    --primary-fg: #ffffff !important;
+    --body-fg: #000000 !important;
+    --body-bg: #FAF8F5 !important;
+    --body-quiet-color: #5A524C !important;
+    --body-loud-color: #460809 !important;
+    --header-color: #ffffff !important;
+    --header-branding-color: #ffffff !important;
+    --header-bg: #460809 !important;
+    --header-link-color: #ffffff !important;
+    --breadcrumbs-fg: #460809 !important;
+    --breadcrumbs-link-fg: #460809 !important;
+    --breadcrumbs-bg: #f4e8e6 !important;
+    --link-fg: #460809 !important;
+    --link-hover-color: #C10007 !important;
+    --link-selected-fg: #C10007 !important;
+    --hairline-color: #EAE3DC !important;
+    --border-color: #EAE3DC !important;
+    --darkened-bg: #f6ecea !important;
+    --selected-bg: #f1dfe0 !important;
+    --selected-row: #f7e8e8 !important;
+    --button-fg: #ffffff !important;
+    --button-bg: #460809 !important;
+    --button-hover-bg: #C10007 !important;
+    --default-button-bg: #460809 !important;
+    --default-button-hover-bg: #C10007 !important;
+    --close-button-bg: #5A524C !important;
+    --close-button-hover-bg: #460809 !important;
+    --delete-button-bg: #9e1b24 !important;
+    --delete-button-hover-bg: #7a1219 !important;
+    --object-tools-fg: #ffffff !important;
+    --object-tools-bg: #460809 !important;
+    --object-tools-hover-bg: #C10007 !important;
+  }
+
+  body {
+    background-color: var(--isamar-crema) !important;
+    color: var(--isamar-negro) !important;
+  }
+
+  #header {
+    background: var(--isamar-vino) !important;
+    color: #ffffff !important;
+    border-bottom: 2px solid var(--isamar-rojo) !important;
+  }
+
+  #branding {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  #site-name a,
+  #site-name a:link,
+  #site-name a:visited {
+    color: #ffffff !important;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  div.breadcrumbs {
+    background: #f4e8e6 !important;
+    color: var(--isamar-vino) !important;
+    border-bottom: 1px solid var(--isamar-borde) !important;
+  }
+
+  #nav-sidebar {
+    background: var(--isamar-blanco) !important;
+    border-right: 1px solid var(--isamar-borde) !important;
+  }
+
+  #nav-sidebar .module th,
+  #nav-sidebar .module caption,
+  .module h2,
+  .module caption,
+  .inline-group h2 {
+    background: var(--isamar-vino) !important;
+    color: #ffffff !important;
+  }
+
+  #nav-sidebar .module th a,
+  #nav-sidebar .module caption a {
+    color: #ffffff !important;
+  }
+
+  #nav-sidebar a:link,
+  #nav-sidebar a:visited {
+    color: var(--isamar-negro) !important;
+  }
+
+  #nav-sidebar .current-model {
+    background: #f6e7e8 !important;
+    border-left: 4px solid var(--isamar-vino) !important;
+  }
+
+  #content,
+  #content-main .module,
+  .aligned,
+  .inline-group .tabular,
+  #changelist-filter {
+    background-color: var(--isamar-blanco) !important;
+    border-color: var(--isamar-borde) !important;
+  }
+
+  #changelist-filter h2 {
+    background: var(--isamar-vino) !important;
+    color: #ffffff !important;
+  }
+
+  #changelist-filter h3,
+  #changelist-filter li.selected a {
+    color: var(--isamar-vino) !important;
+    font-weight: 700;
+  }
+
+  .button,
+  input[type="submit"],
+  input[type="button"],
+  .submit-row input,
+  a.button,
+  .object-tools a {
+    background: var(--isamar-vino) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--isamar-vino) !important;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+
+  .button:hover,
+  input[type="submit"]:hover,
+  input[type="button"]:hover,
+  a.button:hover,
+  .object-tools a:hover {
+    background: var(--isamar-rojo) !important;
+    border-color: var(--isamar-rojo) !important;
+  }
+
+  .submit-row a.deletelink {
+    background: #9e1b24 !important;
+    color: #ffffff !important;
+    border-radius: 6px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="url"],
+  textarea,
+  select {
+    background-color: var(--isamar-blanco) !important;
+    color: var(--isamar-negro) !important;
+    border: 1px solid var(--isamar-borde) !important;
+    border-radius: 6px;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none !important;
+    border-color: var(--isamar-vino) !important;
+    box-shadow: 0 0 0 2px rgba(91, 14, 20, 0.16) !important;
+  }
+
+  .isamar-help-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff !important;
+    color: var(--isamar-vino) !important;
+    border: 1px solid #ffffff !important;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  }
+
+  .isamar-help-btn:hover {
+    background: #f6e7e8 !important;
+  }
+
+  .isamar-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(36, 19, 21, 0.62);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .isamar-modal-backdrop.is-open {
+    display: flex !important;
+  }
+
+  .isamar-modal-card {
+    background: var(--isamar-blanco);
+    color: var(--isamar-negro);
+    border: 2px solid var(--isamar-vino);
+    border-radius: 12px;
+    max-width: 560px;
+    width: 100%;
+    padding: 22px 24px;
+    box-shadow: 0 18px 44px rgba(36, 19, 21, 0.32);
+  }
+
+  .isamar-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--isamar-borde);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .isamar-modal-header h2 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--isamar-vino);
+    background: transparent !important;
+  }
+
+  .isamar-modal-close {
+    background: transparent !important;
+    border: none !important;
+    color: var(--isamar-vino) !important;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  .isamar-modal-list {
+    margin: 0 0 18px 20px;
+    padding: 0;
+    line-height: 1.6;
+  }
+
+  .isamar-modal-list li {
+    margin-bottom: 8px;
+  }
+
+  .isamar-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">ISAMAR Admin</a>
+</div>
+{% if user.is_authenticated %}
+<button type="button" class="isamar-help-btn" id="btn-isamar-como-se-usa">
+  ¿Cómo se usa?
+</button>
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+{% if user.is_authenticated %}
+<div id="modal-isamar-como-se-usa" class="isamar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="isamar-modal-titulo">
+  <div class="isamar-modal-card">
+    <div class="isamar-modal-header">
+      <h2 id="isamar-modal-titulo">Guía rápida — ISAMAR Admin</h2>
+      <button type="button" class="isamar-modal-close" id="cerrar-isamar-modal-x" aria-label="Cerrar">&times;</button>
+    </div>
+    <ol class="isamar-modal-list">
+      <li><strong>Colecciones:</strong> crea o edita la colección y asígnale su <strong>Categoría</strong> (<em>Bolsos</em>, <em>Cosmetiqueras</em> o las nuevas colecciones que agregue la administradora).</li>
+      <li><strong>Productos:</strong> elige la <strong>Categoría</strong> y la <strong>Colección</strong> correspondiente, completa nombre, precio, estado y descripción, y guarda.</li>
+      <li><strong>Variantes de color e imágenes:</strong> dentro del producto (o en <em>Variantes de color</em>), agrega el color, su tono, la imagen principal y la imagen hover, y marca cuál es la variante principal.</li>
+      <li><strong>Configuración de tienda:</strong> actualiza textos e imágenes generales de portada y footer sin alterar los productos.</li>
+    </ol>
+    <div class="isamar-modal-footer">
+      <button type="button" class="button" id="cerrar-isamar-modal-btn">Entendido</button>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("click", function (e) {
+    const modal = document.getElementById("modal-isamar-como-se-usa");
+    if (!modal) return;
+
+    if (e.target.closest("#btn-isamar-como-se-usa")) {
+      e.preventDefault();
+      modal.classList.add("is-open");
+      return;
+    }
+
+    if (
+      e.target.closest("#cerrar-isamar-modal-x") ||
+      e.target.closest("#cerrar-isamar-modal-btn") ||
+      e.target === modal
+    ) {
+      modal.classList.remove("is-open");
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      const modal = document.getElementById("modal-isamar-como-se-usa");
+      if (modal) modal.classList.remove("is-open");
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

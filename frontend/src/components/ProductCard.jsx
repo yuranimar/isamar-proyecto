@@ -42,24 +42,27 @@ export function normalizarProductoApi(producto) {
     variantesApi.find((v) => v?.imagen_url)?.imagen_url ||
     obtenerRespaldoLocal(nombreFormateado, "");
 
-  const variantesColor =
+  const variantesMapeadas =
     variantesApi.length > 0
       ? variantesApi.map((v, idx) => {
           const colorFormateado = capitalizarTexto(
-            v.nombre_color || v.color || "Original"
+            (v.nombre_color || v.color || "Original").trim()
           );
           const respaldoColor = obtenerRespaldoLocal(
             nombreFormateado,
             v.nombre_color || v.color || ""
           );
+          const imagenSubida = v.imagen_url || v.archivo || "";
+          const hoverSubido = v.imagen_hover_url || v.imagen_hover || "";
           return {
             id: v.id ?? idx,
             color: colorFormateado,
             hex: v.hex_color || v.hex || "#460809",
-            archivo: v.imagen_url || v.archivo || respaldoColor,
-            archivoHover: v.imagen_hover_url || v.imagen_hover || "",
+            archivo: imagenSubida || respaldoColor,
+            archivoHover: hoverSubido,
             respaldo: respaldoColor,
             esPrincipal: Boolean(v.es_principal),
+            _ordenOriginal: idx,
           };
         })
       : [
@@ -68,15 +71,23 @@ export function normalizarProductoApi(producto) {
             color: "Original",
             hex: "#460809",
             archivo: fotoFallback,
+            archivoHover: "",
             respaldo: obtenerRespaldoLocal(nombreFormateado, ""),
             esPrincipal: true,
+            _ordenOriginal: 0,
           },
         ];
 
-  const indicePrincipal = Math.max(
-    0,
-    variantesColor.findIndex((v) => v.esPrincipal)
-  );
+  if (!variantesMapeadas.some((v) => v.esPrincipal)) {
+    variantesMapeadas[0].esPrincipal = true;
+  }
+
+  const variantesColor = [...variantesMapeadas].sort((a, b) => {
+    if (a.esPrincipal === b.esPrincipal) return a._ordenOriginal - b._ordenOriginal;
+    return a.esPrincipal ? -1 : 1;
+  });
+
+  const indicePrincipal = 0;
 
   const precioCOP =
     producto?.precio_cop !== undefined && producto?.precio_cop !== null
@@ -127,14 +138,15 @@ export default function ProductCard({
   }, [item.id, item.indicePrincipal]);
 
   const varianteActiva = variantes[indiceColor] || variantes[0];
+  const fotoPortadaActiva = varianteActiva?.archivo || item.fotoOriginal || FOTO_GENERAL_RESPALDO;
+  const otraVarianteConFoto = variantes.find(
+    (v, idx) => idx !== indiceColor && v?.archivo && v.archivo !== fotoPortadaActiva
+  );
   const fotoSecundaria =
-    varianteActiva?.archivoHover ||
-    (variantes.length > 1
-      ? variantes[(indiceColor + 1) % variantes.length]?.archivo
-      : null);
+    varianteActiva?.archivoHover || otraVarianteConFoto?.archivo || null;
 
   const rutaPrincipal =
-    hoverActivo && fotoSecundaria ? fotoSecundaria : varianteActiva?.archivo;
+    hoverActivo && fotoSecundaria ? fotoSecundaria : fotoPortadaActiva;
 
   const rutaSeleccionada =
     nivelRespaldo === 0
