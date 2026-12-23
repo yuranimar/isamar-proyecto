@@ -63,7 +63,8 @@ def lista_productos(request):
 
 @require_GET
 def configuracion_tienda(request):
-    cfg = ConfiguracionTienda.objects.order_by("id").first()
+    # Si hay filas heredadas duplicadas, prevalece la configuracion editada mas recientemente.
+    cfg = ConfiguracionTienda.objects.order_by("-actualizado_en", "-id").first()
     if not cfg:
         return JsonResponse(
             {

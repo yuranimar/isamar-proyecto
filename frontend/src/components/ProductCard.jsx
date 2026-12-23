@@ -7,40 +7,16 @@ import { CrochetBagIcon } from "./CrochetCartDrawer";
 import { CategoryBadgeIcon } from "./CategoryIcons";
 import "./ProductCard.css";
 
-const FOTO_GENERAL_RESPALDO =
-  "/assets/galeria/bolso_tejido_elegancia/bolso_tejido_elegancia_portada.jpeg";
-
-function obtenerRespaldoLocal(nombreProducto = "", color = "") {
-  const prod = String(nombreProducto || "").toLowerCase();
-  const col = String(color || "").toLowerCase();
-
-  if (prod.includes("minimal")) {
-    if (col.includes("burdeos")) return "/assets/galeria/bolso_minimal/burdeos.jpeg";
-    if (col.includes("marfil")) return "/assets/galeria/bolso_minimal/marfil.jpeg";
-    if (col.includes("hover")) return "/assets/galeria/bolso_minimal/hover.jpeg";
-    return "/assets/galeria/bolso_minimal/portada.jpeg";
-  }
-
-  if (prod.includes("alexa") || prod.includes("cadena")) {
-    if (col.includes("marfil")) return "/assets/galeria/bolso_cadena_chic/marfil.jpeg";
-    if (col.includes("negro")) return "/assets/galeria/bolso_cadena_chic/negro.jpeg";
-    if (col.includes("hover")) return "/assets/galeria/bolso_cadena_chic/hover.jpeg";
-    return "/assets/galeria/bolso_cadena_chic/portada.jpeg";
-  }
-
-  return FOTO_GENERAL_RESPALDO;
-}
-
 export function normalizarProductoApi(producto) {
   const nombreFormateado = capitalizarTexto(producto?.nombre || "Pieza artesanal");
   const categoriaFormateada = capitalizarTexto(producto?.categoria || "Crochet");
-  const variantesApi = Array.isArray(producto?.variantes) ? producto.variantes : [];
+  const variantesApi = Array.isArray(producto?.variantes)
+    ? producto.variantes
+    : Array.isArray(producto?.variantesColor)
+    ? producto.variantesColor
+    : [];
 
-  const fotoFallback =
-    producto?.fotoOriginal ||
-    producto?.imagen_url ||
-    variantesApi.find((v) => v?.imagen_url)?.imagen_url ||
-    obtenerRespaldoLocal(nombreFormateado, "");
+  const fotoFallback = producto?.imagen_url || "";
 
   const variantesMapeadas =
     variantesApi.length > 0
@@ -48,20 +24,15 @@ export function normalizarProductoApi(producto) {
           const colorFormateado = capitalizarTexto(
             (v.nombre_color || v.color || "Original").trim()
           );
-          const respaldoColor = obtenerRespaldoLocal(
-            nombreFormateado,
-            v.nombre_color || v.color || ""
-          );
           const imagenSubida = v.imagen_url || v.archivo || "";
-          const hoverSubido = v.imagen_hover_url || v.imagen_hover || "";
+          const hoverSubido = v.imagen_hover_url || v.imagen_hover || v.archivoHover || "";
           return {
             id: v.id ?? idx,
             color: colorFormateado,
             hex: v.hex_color || v.hex || "#460809",
-            archivo: imagenSubida || respaldoColor,
+            archivo: imagenSubida,
             archivoHover: hoverSubido,
-            respaldo: respaldoColor,
-            esPrincipal: Boolean(v.es_principal),
+            esPrincipal: Boolean(v.es_principal ?? v.esPrincipal),
             _ordenOriginal: idx,
           };
         })
@@ -72,7 +43,6 @@ export function normalizarProductoApi(producto) {
             hex: "#460809",
             archivo: fotoFallback,
             archivoHover: "",
-            respaldo: obtenerRespaldoLocal(nombreFormateado, ""),
             esPrincipal: true,
             _ordenOriginal: 0,
           },
@@ -126,7 +96,7 @@ export default function ProductCard({
   const [indiceColor, setIndiceColor] = useState(item.indicePrincipal || 0);
   const [hoverActivo, setHoverActivo] = useState(false);
   const [agregado, setAgregado] = useState(false);
-  const [nivelRespaldo, setNivelRespaldo] = useState(0);
+  const [imagenError, setImagenError] = useState(false);
 
   const cardRef = useRef(null);
   const imgRef = useRef(null);
@@ -134,28 +104,21 @@ export default function ProductCard({
 
   useEffect(() => {
     setIndiceColor(item.indicePrincipal || 0);
-    setNivelRespaldo(0);
+    setImagenError(false);
   }, [item.id, item.indicePrincipal]);
 
   const varianteActiva = variantes[indiceColor] || variantes[0];
-  const fotoPortadaActiva = varianteActiva?.archivo || item.fotoOriginal || FOTO_GENERAL_RESPALDO;
-  const otraVarianteConFoto = variantes.find(
-    (v, idx) => idx !== indiceColor && v?.archivo && v.archivo !== fotoPortadaActiva
-  );
-  const fotoSecundaria =
-    varianteActiva?.archivoHover || otraVarianteConFoto?.archivo || null;
+  const fotoPortadaActiva = varianteActiva?.archivo || item.fotoOriginal;
+  const fotoSecundaria = varianteActiva?.archivoHover || null;
 
   const rutaPrincipal =
     hoverActivo && fotoSecundaria ? fotoSecundaria : fotoPortadaActiva;
 
-  const rutaSeleccionada =
-    nivelRespaldo === 0
-      ? rutaPrincipal
-      : nivelRespaldo === 1
-      ? varianteActiva?.respaldo || obtenerRespaldoLocal(item.nombre, varianteActiva?.color)
-      : FOTO_GENERAL_RESPALDO;
+  const imagenMostrada = imagenError ? "" : resolveAssetUrl(rutaPrincipal);
 
-  const imagenMostrada = resolveAssetUrl(rutaSeleccionada);
+  useEffect(() => {
+    setImagenError(false);
+  }, [rutaPrincipal]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -174,7 +137,7 @@ export default function ProductCard({
     if (nuevoIndice === indiceColor) return;
     setIndiceColor(nuevoIndice);
     setHoverActivo(false);
-    setNivelRespaldo(0);
+    setImagenError(false);
 
     if (imgRef.current) {
       gsap.fromTo(
@@ -237,7 +200,7 @@ export default function ProductCard({
             src={imagenMostrada}
             alt={`${item.nombre} - ${varianteActiva.color}`}
             className="isamar-card__img"
-            onError={() => setNivelRespaldo((n) => Math.min(2, n + 1))}
+            onError={() => setImagenError(true)}
           />
         ) : (
           <div className="isamar-card__placeholder">Sin foto</div>

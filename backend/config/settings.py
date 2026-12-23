@@ -12,7 +12,9 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+from urllib.parse import parse_qsl, unquote, urlparse
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -23,13 +25,33 @@ load_dotenv(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv("SECRET_KEY", "unsafe-dev-secret-key")
+def _env_bool(name, default=False):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
+def _env_list(name, default=""):
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
+# DEBUG must be opted into explicitly, including on a local machine.
+DEBUG = _env_bool("DEBUG", False)
+
+# Keep a stable development key so Django admin sessions work locally.
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "unsafe-dev-secret-key"
+    else:
+        raise ImproperlyConfigured("Define SECRET_KEY en el entorno cuando DEBUG=False.")
+elif not DEBUG and (SECRET_KEY == "unsafe-dev-secret-key" or len(SECRET_KEY) < 50):
+    raise ImproperlyConfigured("SECRET_KEY debe ser una clave aleatoria de al menos 50 caracteres en producción.")
+
+ALLOWED_HOSTS = _env_list("ALLOWED_HOSTS", "127.0.0.1,localhost")
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured("Define ALLOWED_HOSTS con los dominios del despliegue.")
 
 
 # Application definition
@@ -45,6 +67,63 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 ]
+
+SUPABASE_STORAGE_ENABLED = os.getenv("SUPABASE_STORAGE_ENABLED", "false").strip().lower() in {
+    "1", "true", "yes", "on"
+}
+if SUPABASE_STORAGE_ENABLED:
+    supabase_storage_env = {
+        "SUPABASE_STORAGE_BUCKET": os.getenv("SUPABASE_STORAGE_BUCKET", "").strip(),
+        "SUPABASE_S3_ENDPOINT_URL": os.getenv("SUPABASE_S3_ENDPOINT_URL", "").strip(),
+        "SUPABASE_S3_REGION": os.getenv("SUPABASE_S3_REGION", "").strip(),
+        "SUPABASE_S3_ACCESS_KEY_ID": os.getenv("SUPABASE_S3_ACCESS_KEY_ID", "").strip(),
+        "SUPABASE_S3_SECRET_ACCESS_KEY": os.getenv("SUPABASE_S3_SECRET_ACCESS_KEY", "").strip(),
+        "SUPABASE_STORAGE_PUBLIC_URL_BASE": os.getenv(
+            "SUPABASE_STORAGE_PUBLIC_URL_BASE", ""
+        ).strip().rstrip("/"),
+    }
+    missing_supabase_storage = [
+        name for name, value in supabase_storage_env.items() if not value
+    ]
+    if missing_supabase_storage:
+        raise ImproperlyConfigured(
+            "Faltan variables para Supabase Storage: "
+            + ", ".join(missing_supabase_storage)
+        )
+
+    public_url_base = supabase_storage_env["SUPABASE_STORAGE_PUBLIC_URL_BASE"]
+    if not public_url_base.startswith(("https://", "http://")):
+        raise ImproperlyConfigured(
+            "SUPABASE_STORAGE_PUBLIC_URL_BASE debe ser una URL http(s) completa."
+        )
+    public_url_protocol, public_url_domain = public_url_base.split("://", 1)
+
+    INSTALLED_APPS += ["storages"]
+    STORAGES = {
+        "default": {
+            "BACKEND": "catalogo.storage.SupabaseS3Storage",
+            "OPTIONS": {
+                "access_key": supabase_storage_env["SUPABASE_S3_ACCESS_KEY_ID"],
+                "secret_key": supabase_storage_env["SUPABASE_S3_SECRET_ACCESS_KEY"],
+                "bucket_name": supabase_storage_env["SUPABASE_STORAGE_BUCKET"],
+                "endpoint_url": supabase_storage_env["SUPABASE_S3_ENDPOINT_URL"],
+                "region_name": supabase_storage_env["SUPABASE_S3_REGION"],
+                "addressing_style": "path",
+                "signature_version": "s3v4",
+                "default_acl": None,
+                "querystring_auth": False,
+                "custom_domain": public_url_domain,
+                "url_protocol": f"{public_url_protocol}:",
+                # SupabaseS3Storage supplies a unique key without a HeadObject
+                # existence check, avoiding both 400s and variant collisions.
+                "file_overwrite": True,
+                "object_parameters": {"CacheControl": "public, max-age=86400"},
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
@@ -80,12 +159,37 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if DATABASE_URL:
+    # Accept the common postgres:// alias as well as postgresql:// URLs.
+    if DATABASE_URL.startswith("postgres://"):
+        DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
+    parsed_database_url = urlparse(DATABASE_URL)
+    if parsed_database_url.scheme not in {"postgresql", "postgres"}:
+        raise ImproperlyConfigured("DATABASE_URL debe ser una URL PostgreSQL.")
+    if not parsed_database_url.hostname or not parsed_database_url.path.strip("/"):
+        raise ImproperlyConfigured("DATABASE_URL debe incluir host y nombre de base de datos.")
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(parsed_database_url.path.lstrip("/")),
+            "USER": unquote(parsed_database_url.username or ""),
+            "PASSWORD": unquote(parsed_database_url.password or ""),
+            "HOST": parsed_database_url.hostname,
+            "PORT": parsed_database_url.port or "5432",
+            "CONN_MAX_AGE": int(os.getenv("DATABASE_CONN_MAX_AGE", "60")),
+            "CONN_HEALTH_CHECKS": True,
+            "OPTIONS": dict(parse_qsl(parsed_database_url.query)),
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -130,12 +234,27 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-CORS_ALLOWED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
-    if origin.strip()
-]
-ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
+CORS_ALLOWED_ORIGINS = _env_list(
+    "CORS_ALLOWED_ORIGINS", "http://localhost:5173" if DEBUG else ""
+)
+CSRF_TRUSTED_ORIGINS = _env_list("CSRF_TRUSTED_ORIGINS")
+
+# Production defaults protect cookies and redirect to HTTPS. Set
+# SECURE_PROXY_SSL_HEADER=True only if the hosting proxy forwards X-Forwarded-Proto.
+SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", not DEBUG)
+CSRF_COOKIE_SECURE = _env_bool("CSRF_COOKIE_SECURE", not DEBUG)
+SESSION_COOKIE_HTTPONLY = _env_bool("SESSION_COOKIE_HTTPONLY", True)
+SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "Lax").strip()
+CSRF_COOKIE_SAMESITE = os.getenv("CSRF_COOKIE_SAMESITE", "Lax").strip()
+SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", not DEBUG)
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https")
+    if _env_bool("SECURE_PROXY_SSL_HEADER", False)
+    else None
+)
+SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
+SECURE_HSTS_PRELOAD = _env_bool("SECURE_HSTS_PRELOAD", False)
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

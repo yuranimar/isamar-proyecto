@@ -265,3 +265,71 @@
     gap: 5px;
   }
 }
+
+/* Estilo editorial sin recortar las imagenes */
+.isamar-card {
+  border-radius: 2px;
+  border-color: rgba(70, 8, 9, 0.14);
+  box-shadow: 0 4px 16px rgba(70, 8, 9, 0.05);
+}
+
+.isamar-card:hover,
+.isamar-card:focus-within {
+  transform: translateY(-2px);
+  border-color: rgba(70, 8, 9, 0.34);
+  box-shadow: 0 10px 24px rgba(70, 8, 9, 0.09);
+}
+
+.isamar-card__media {
+  padding: 12px;
+  aspect-ratio: 4 / 5;
+  background-color: var(--isamar-crema);
+}
+
+.isamar-card__img {
+  object-fit: contain;
+  transition: transform 0.45s ease;
+}
+
+.isamar-card:hover .isamar-card__img {
+  transform: scale(1.03);
+}
+
+.isamar-card__badge {
+  top: 12px;
+  left: 12px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--isamar-vino);
+  border: 1px solid rgba(70, 8, 9, 0.12);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+}
+
+.isamar-card__categoria {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+}
+
+.isamar-card__titulo {
+  letter-spacing: 0.01em;
+}
+
+.isamar-btn {
+  border-radius: 2px;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 767px) {
+  .isamar-card__media {
+    padding: 8px;
+    aspect-ratio: 1 / 1.15;
+  }
+
+  .isamar-card__badge {
+    top: 8px;
+    left: 8px;
+    font-size: 0.6rem;
+    padding: 3px 7px;
+  }
+}

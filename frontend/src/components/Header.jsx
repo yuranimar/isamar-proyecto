@@ -1,13 +1,13 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { resolveAssetUrl } from "../utils/assetUrl";
 import { CrochetBagIcon } from "./CrochetCartDrawer";
 import "../sections/Header.css";
 
 const ENLACES_MENU = [
-  { href: "#inicio", label: "Inicio" },
-  { href: "#catalogo", label: "Tienda" },
-  { href: "#detalles", label: "Nosotros" },
-  { href: "#footer-isamar", label: "Contacto" },
+  { href: "#inicio", label: "Inicio", targetView: "tienda", anchor: "inicio" },
+  { href: "#catalogo", label: "Tienda", targetView: "tienda", anchor: "catalogo" },
+  { href: "#nosotros", label: "Nosotros", targetView: "nosotros", anchor: "top" },
+  { href: "#contacto", label: "Contacto", targetView: "contacto", anchor: "top" },
 ];
 
 export default function Header({
@@ -21,6 +21,8 @@ export default function Header({
   inputBusquedaRef,
   totalPiezas = 0,
   onAbrirCarrito,
+  vistaActiva = "tienda",
+  onNavegarSeccion,
 }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const rutaLogo = resolveAssetUrl(
@@ -30,6 +32,24 @@ export default function Header({
     "/assets/galeria/01_Logos/logo_isamar_secundario.png"
   );
   const termino = (busqueda || "").trim();
+
+  const manejarClickEnlace = (e, item) => {
+    setMenuAbierto(false);
+    if (onNavegarSeccion) {
+      e.preventDefault();
+      onNavegarSeccion(item.targetView, item.anchor);
+    }
+  };
+
+  const manejarClickLogo = (e) => {
+    setMenuAbierto(false);
+    e.preventDefault();
+    if (onNavegarSeccion) {
+      onNavegarSeccion("tienda", "inicio");
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <header className="isamar-header">
@@ -59,7 +79,11 @@ export default function Header({
       </div>
 
       <nav className="isamar-nav" aria-label="Navegación principal">
-        <a href="#inicio" className="isamar-brand">
+        <a
+          href="#inicio"
+          className="isamar-brand"
+          onClick={manejarClickLogo}
+        >
           <img
             src={rutaLogo}
             alt="Logo ISAMAR"
@@ -74,11 +98,23 @@ export default function Header({
         </a>
 
         <ul className={`isamar-nav__links ${menuAbierto ? "is-open" : ""}`}>
-          {ENLACES_MENU.map((item) => (
-            <li key={item.href}>
-              <a href={item.href} onClick={() => setMenuAbierto(false)}>{item.label}</a>
-            </li>
-          ))}
+          {ENLACES_MENU.map((item) => {
+            const estaActiva =
+              (item.targetView === "nosotros" && vistaActiva === "nosotros") ||
+              (item.targetView === "contacto" && vistaActiva === "contacto") ||
+              (item.targetView === "tienda" && vistaActiva === "tienda" && item.anchor === "inicio");
+            return (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  className={estaActiva ? "is-active" : ""}
+                  onClick={(e) => manejarClickEnlace(e, item)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
         <div className="isamar-nav__actions">
@@ -97,7 +133,7 @@ export default function Header({
                 onSubmit={onSubmitBusqueda}
                 className="isamar-search-form"
                 role="search"
-                aria-label="Buscar productos en el cat?logo"
+                aria-label="Buscar productos en el catálogo"
               >
                 <input
                   ref={inputBusquedaRef}
@@ -116,7 +152,7 @@ export default function Header({
                     aria-label="Limpiar búsqueda"
                     title="Limpiar"
                   >
-                    ?
+                    ✕
                   </button>
                 )}
               </form>
@@ -127,7 +163,7 @@ export default function Header({
               onClick={onToggleBusqueda}
               className={`isamar-search-btn ${busquedaAbierta ? "is-open" : ""}`}
               aria-expanded={busquedaAbierta}
-              aria-label="Buscar en el cat?logo"
+              aria-label="Buscar en el catálogo"
               title="Buscar"
             >
               <svg

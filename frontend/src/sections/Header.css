@@ -313,7 +313,7 @@
 .isamar-topbar__track {
   display: flex;
   width: max-content;
-  animation: isamarTopbarScroll 28s linear infinite;
+  animation: isamarTopbarScroll 44s linear infinite;
 }
 
 .isamar-topbar:hover .isamar-topbar__track {
@@ -344,5 +344,82 @@
 @media (prefers-reduced-motion: reduce) {
   .isamar-topbar__track {
     animation: none;
+  }
+}
+
+/* Contención segura en header, topbar y navegación móvil */
+.isamar-header,
+.isamar-topbar,
+.isamar-nav,
+.isamar-brand,
+.isamar-nav__actions {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.isamar-header {
+  width: 100%;
+  overflow-x: clip;
+}
+
+.isamar-topbar {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .isamar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .isamar-brand {
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .isamar-brand__logo {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .isamar-brand__title {
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+  }
+
+  .isamar-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .isamar-menu-toggle {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+
+  .isamar-search-btn {
+    padding: 6px 8px;
+    font-size: 0.76rem;
+  }
+
+  .isamar-search-input {
+    width: 96px;
+    padding: 6px 22px 6px 8px;
+    font-size: 0.78rem;
+  }
+
+  .isamar-crochet-bag-btn {
+    padding: 6px 8px;
   }
 }

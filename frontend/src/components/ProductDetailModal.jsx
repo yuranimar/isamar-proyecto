@@ -25,9 +25,11 @@ export default function ProductDetailModal({
   );
 
   const [indiceColor, setIndiceColor] = useState(indiceInicial);
+  const [imagenError, setImagenError] = useState(false);
 
   useEffect(() => {
     setIndiceColor(indiceInicial);
+    setImagenError(false);
   }, [item?.id, indiceInicial]);
 
   useEffect(() => {
@@ -69,11 +71,16 @@ export default function ProductDetailModal({
 
         <div className="isamar-modal__grid">
           <div className="isamar-modal__media">
-            <img
-              src={resolveAssetUrl(varianteActiva?.archivo || item.fotoOriginal)}
-              alt={`${item.nombre} en color ${varianteActiva?.color || "Original"}`}
-              className="isamar-modal__img"
-            />
+            {varianteActiva?.archivo && !imagenError ? (
+              <img
+                src={resolveAssetUrl(varianteActiva.archivo)}
+                alt={`${item.nombre} en color ${varianteActiva?.color || "Original"}`}
+                className="isamar-modal__img"
+                onError={() => setImagenError(true)}
+              />
+            ) : (
+              <div className="isamar-card__placeholder">Sin foto disponible</div>
+            )}
           </div>
 
           <div className="isamar-modal__info">
@@ -107,7 +114,10 @@ export default function ProductDetailModal({
                   <button
                     key={`${item.id}-modal-${v.id}-${v.color}`}
                     type="button"
-                    onClick={() => setIndiceColor(idx)}
+                    onClick={() => {
+                      setIndiceColor(idx);
+                      setImagenError(false);
+                    }}
                     className={`isamar-modal__swatch ${
                       idx === indiceColor ? "is-active" : ""
                     }`}

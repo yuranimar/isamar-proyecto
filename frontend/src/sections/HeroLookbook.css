@@ -24,6 +24,28 @@
   line-height: 1.08;
 }
 
+.isamar-hero__title-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding-bottom: 0.18em;
+}
+
+.isamar-hero__stitch {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: repeating-linear-gradient(
+    90deg,
+    #460809 0 6px,
+    transparent 6px 10px
+  );
+}
+
 .isamar-hero__text {
   margin: 0;
   color: #5e3125;
@@ -125,5 +147,9 @@
     width: 100%;
     padding-left: 0;
     justify-content: center;
+  }
+
+  .isamar-hero__stitch {
+    transform: none;
   }
 }

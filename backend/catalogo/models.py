@@ -1,3 +1,6 @@
+import re
+import unicodedata
+
 from django.db import models
 from django.utils.text import slugify
 
@@ -114,37 +117,66 @@ class VarianteColor(models.Model):
         verbose_name_plural = "Variantes de color"
 
     def _inferir_hex_si_defecto(self):
-        if self.hex_color and self.hex_color.strip().lower() != "#460809":
+        hex_actual = (self.hex_color or "").strip()
+        if (
+            re.fullmatch(r"#[0-9a-fA-F]{6}", hex_actual)
+            and hex_actual.lower() != "#460809"
+        ):
+            self.hex_color = hex_actual
             return
-        nombre = (self.nombre_color or "").strip().lower()
+
+        def normalizar(texto):
+            texto = unicodedata.normalize("NFKD", texto or "")
+            sin_tildes = "".join(
+                caracter for caracter in texto
+                if not unicodedata.combining(caracter)
+            )
+            return sin_tildes.casefold().strip()
+
+        nombre = normalizar(self.nombre_color)
         mapa = {
+            "palo de rosa": "#c88a8b",
+            "rosa palo": "#c88a8b",
+            "azul marino": "#183153",
+            "azul oscuro": "#24476e",
+            "azul claro": "#7bb6d9",
+            "verde oliva": "#708238",
+            "verde oscuro": "#244b36",
+            "verde claro": "#8aaa72",
+            "blanco hueso": "#f5f2eb",
+            "fucsia": "#d50078",
+            "fuchsia": "#d50078",
+            "borgona": "#800020",
+            "burdeos": "#5e1620",
+            "caramelo": "#9e5b28",
+            "dorado": "#c59b27",
+            "morado": "#5e3a78",
             "negro": "#1a1a1a",
             "black": "#1a1a1a",
-            "blanco": "#f5f2eb",
             "marfil": "#f4efe6",
+            "blanco": "#f5f2eb",
             "crema": "#efe6d5",
             "beige": "#d8c3a5",
             "arena": "#cbb594",
             "cafe": "#5c3a21",
-            "café": "#5c3a21",
             "miel": "#b57c3e",
-            "caramelo": "#9e5b28",
             "vino": "#460809",
-            "burdeos": "#5e1620",
             "rojo": "#9e1b24",
             "rosa": "#d98a9c",
-            "palo de rosa": "#c88a8b",
             "lila": "#9b7bb8",
-            "morado": "#5e3a78",
             "azul": "#24476e",
             "verde": "#2f5d46",
             "gris": "#6e6e6e",
-            "dorado": "#c59b27",
         }
-        for clave, hex_val in mapa.items():
-            if clave in nombre:
+
+        for clave, hex_val in sorted(
+            mapa.items(), key=lambda item: len(normalizar(item[0])), reverse=True
+        ):
+            if normalizar(clave) in nombre:
                 self.hex_color = hex_val
-                break
+                return
+
+        self.hex_color = "#460809"
 
     def save(self, *args, **kwargs):
         self._inferir_hex_si_defecto()
