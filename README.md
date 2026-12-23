@@ -1,7 +1,30 @@
 # ISAMAR
 
-Tienda online de bolsos y accesorios tejidos a mano. El catálogo y el panel de
-administración están en Django; la tienda pública está en React con Vite.
+ISAMAR es una tienda en línea de bolsos y accesorios tejidos a mano en crochet.
+La página presenta el catálogo y ayuda a las personas a elegir una pieza y
+consultar o coordinar su pedido por WhatsApp.
+
+## ¿Qué ofrece la página?
+
+- **Inicio:** presenta la marca, las piezas destacadas y enlaces al catálogo.
+- **Tienda:** permite explorar productos por categoría o colección, buscar,
+  revisar detalles y cambiar entre variantes de color. Las tarjetas muestran
+  la foto principal y, cuando se configuró, una segunda foto al pasar el cursor.
+- **Carrito:** permite reunir productos y continuar la consulta del pedido por
+  WhatsApp. No procesa pagos en línea.
+- **Nosotros:** cuenta la historia y el trabajo artesanal de ISAMAR.
+- **Preguntas frecuentes:** responde dudas habituales sobre pedidos, piezas,
+  envíos y cuidado.
+- **Contacto:** prepara una consulta y la abre en WhatsApp; no guarda ni envía
+  formularios a una base de datos.
+- **Administración:** el equipo puede gestionar productos, colecciones,
+  variantes, colores, fotos, disponibilidad y algunos textos e imágenes del
+  sitio desde el Admin protegido de Django.
+
+## Tecnologías
+
+El catálogo y la administración usan Django. La tienda pública está hecha en
+React con Vite y obtiene los productos desde la API de Django.
 
 ## Requisitos
 
