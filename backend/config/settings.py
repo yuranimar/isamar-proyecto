@@ -49,7 +49,10 @@ if not SECRET_KEY:
 elif not DEBUG and (SECRET_KEY == "unsafe-dev-secret-key" or len(SECRET_KEY) < 50):
     raise ImproperlyConfigured("SECRET_KEY debe ser una clave aleatoria de al menos 50 caracteres en producción.")
 
-ALLOWED_HOSTS = _env_list("ALLOWED_HOSTS", "127.0.0.1,localhost")
+ALLOWED_HOSTS = _env_list(
+    "ALLOWED_HOSTS",
+    os.getenv("RENDER_EXTERNAL_HOSTNAME", "127.0.0.1,localhost"),
+)
 if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured("Define ALLOWED_HOSTS con los dominios del despliegue.")
 
@@ -128,6 +131,7 @@ if SUPABASE_STORAGE_ENABLED:
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     'django.middleware.security.SecurityMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -226,7 +230,21 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Preserve the configured Supabase backend (or local filesystem fallback) for
+# uploaded media while WhiteNoise serves Django's collected static assets.
+_storage_backends = globals().get("STORAGES", {})
+STORAGES = {
+    "default": _storage_backends.get(
+        "default",
+        {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    ),
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
