@@ -21,19 +21,17 @@ imágenes deben seguir guardándose en Supabase Storage.
      los valores del bucket `isamar-media` y de Storage → S3 Configuration.
 4. `SECRET_KEY` se genera automáticamente. No copies la clave de desarrollo.
    `DEBUG=False` y HTTPS quedan configurados en el Blueprint.
-5. Los dominios previstos son `isamar-backend.onrender.com` y
-   `isamar-frontend.onrender.com`. Si Render dice que alguno ya está ocupado,
-   cambia el nombre del servicio en `render.yaml` y actualiza las referencias
-   `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` y
-   `VITE_API_URL` para que coincidan.
+5. Render puede añadir un sufijo al dominio público si el nombre ya está
+   ocupado. El Blueprint conecta automáticamente los dominios reales del
+   backend y del frontend en `ALLOWED_HOSTS`, CORS, CSRF y `VITE_API_URL`.
 
 ## Después del primer despliegue
 
-Comprueba que el backend responda en
-`https://isamar-backend.onrender.com/api/productos/`, que el sitio cargue en
-`https://isamar-frontend.onrender.com` y que `/admin/` permita iniciar sesión y
-guardar una variante con imágenes. Crea el superusuario en el Shell del
-servicio backend de Render con `python manage.py createsuperuser`.
+Usa las URLs que Render muestra en cada servicio. Comprueba que `/health/`
+responda `{"status":"ok"}`, que `/api/productos/` devuelva el catálogo, que
+el sitio cargue y que `/admin/` permita iniciar sesión y guardar una variante
+con imágenes. Crea el superusuario en el Shell del servicio backend de Render
+con `python manage.py createsuperuser`.
 
 Las migraciones y `collectstatic` se ejecutan durante el build del backend. Si
 el build falla, revisa primero que las variables de Supabase y PostgreSQL estén

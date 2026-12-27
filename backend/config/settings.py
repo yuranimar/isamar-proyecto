@@ -46,8 +46,8 @@ if not SECRET_KEY:
         SECRET_KEY = "unsafe-dev-secret-key"
     else:
         raise ImproperlyConfigured("Define SECRET_KEY en el entorno cuando DEBUG=False.")
-elif not DEBUG and (SECRET_KEY == "unsafe-dev-secret-key" or len(SECRET_KEY) < 50):
-    raise ImproperlyConfigured("SECRET_KEY debe ser una clave aleatoria de al menos 50 caracteres en producción.")
+elif not DEBUG and (SECRET_KEY == "unsafe-dev-secret-key" or len(SECRET_KEY) < 43):
+    raise ImproperlyConfigured("SECRET_KEY debe ser aleatoria y tener al menos 43 caracteres en producción.")
 
 ALLOWED_HOSTS = _env_list(
     "ALLOWED_HOSTS",

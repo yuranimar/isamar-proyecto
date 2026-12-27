@@ -74,7 +74,7 @@ valores a `backend/.env` y edítalos localmente. No subas `.env`, credenciales,
 En producción configura las variables en el panel de secretos del proveedor:
 
 - `DEBUG=False`
-- `SECRET_KEY`: clave aleatoria privada de al menos 50 caracteres.
+- `SECRET_KEY`: clave aleatoria privada de al menos 43 caracteres.
 - `ALLOWED_HOSTS`: dominios del backend, separados por comas.
 - `CORS_ALLOWED_ORIGINS`: origen HTTPS del frontend.
 - `CSRF_TRUSTED_ORIGINS`: orígenes HTTPS autorizados para el Admin.
