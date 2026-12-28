@@ -10,7 +10,7 @@
 }
 
 export function buildWhatsAppOrderUrl({
-  numero = "573046523327",
+  numero = "573215466617",
   producto,
   variante,
 }) {
@@ -25,7 +25,7 @@ export function buildWhatsAppOrderUrl({
 }
 
 export function buildWhatsAppCartUrl({
-  numero = "573046523327",
+  numero = "573215466617",
   items = [],
   totalCOP = 0,
 }) {
@@ -53,7 +53,7 @@ export function buildWhatsAppCartUrl({
 }
 
 export function buildWhatsAppGeneralUrl(
-  numero = "573046523327",
+  numero = "573215466617",
   mensajePersonalizado = "Hola ISAMAR, me gustaría recibir asesoría sobre sus piezas tejidas a crochet."
 ) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(mensajePersonalizado)}`;

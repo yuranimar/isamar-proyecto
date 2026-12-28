@@ -42,7 +42,7 @@ export default function CrochetCartDrawer({
   abierto,
   onClose,
   items = [],
-  whatsappNumero = "573046523327",
+  whatsappNumero = "573215466617",
   onIncrementar,
   onDecrementar,
   onEliminar,

@@ -61,7 +61,7 @@ services:
           name: isamar-backend
           envVarKey: RENDER_EXTERNAL_URL
       - key: VITE_WHATSAPP_NUMERO
-        value: "573046523327"
+        value: "573215466617"
     routes:
       - type: rewrite
         source: /*
