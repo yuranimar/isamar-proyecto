@@ -157,15 +157,8 @@ export default function App() {
   const coleccionesDisponibles = useMemo(() => {
     const mapa = new Map();
     const catFiltro = categoriaActiva === "Todos" ? "" : categoriaActiva.trim().toLowerCase();
-    const coleccionesOcultas = new Set([
-      "primera colección",
-      "primera coleccion",
-      "esenciales de tocador",
-    ]);
-
     catalogoEfectivo.forEach((p) => {
       const nombreCol = (p.coleccion_nombre || "").trim();
-      if (!nombreCol || coleccionesOcultas.has(nombreCol.toLowerCase())) return;
       if (!nombreCol) return;
 
       const catProd = (p.categoria || "").trim().toLowerCase();
