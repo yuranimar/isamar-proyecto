@@ -87,7 +87,7 @@ export function normalizarProductoApi(producto) {
 
 export default function ProductCard({
   producto,
-  whatsappNumero = "573000000000",
+  whatsappNumero = "573046523327",
   onSelectProduct,
   onAddToCart,
 }) {

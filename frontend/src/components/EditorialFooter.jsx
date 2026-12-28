@@ -12,7 +12,7 @@ const ENLACES_FOOTER = [
 
 export default function EditorialFooter({
   texturaSrc,
-  whatsappNumero = "573000000000",
+  whatsappNumero = "573046523327",
 }) {
   const [scrolled, setScrolled] = useState(false);
   const footerRef = useRef(null);

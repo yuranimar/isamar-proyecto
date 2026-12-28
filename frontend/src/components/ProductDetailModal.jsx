@@ -8,7 +8,7 @@ import "./ProductDetailModal.css";
 export default function ProductDetailModal({
   producto,
   varianteInicial,
-  whatsappNumero = "573000000000",
+  whatsappNumero = "573046523327",
   onClose,
   onAddToCart,
 }) {
