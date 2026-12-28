@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { resolveAssetUrl } from "../utils/assetUrl";
 
 const HERO_ITEMS = [
@@ -41,12 +41,8 @@ const HERO_ITEMS = [
 ];
 
 export default function HeroInfiniteLoop({ imagenDestacada }) {
-  const viewportRef = useRef(null);
-  const touchActiveRef = useRef(false);
-  const resumeTouchTimerRef = useRef(null);
-  const [esMovil, setEsMovil] = useState(() =>
-    window.matchMedia("(max-width: 768px)").matches
-  );
+  const touchStartXRef = useRef(null);
+  const [indiceInicio, setIndiceInicio] = useState(0);
   const listaBase = [...HERO_ITEMS];
   if (imagenDestacada) {
     listaBase.unshift({
@@ -57,89 +53,53 @@ export default function HeroInfiniteLoop({ imagenDestacada }) {
     });
   }
 
-  const pistas = [...listaBase, ...listaBase];
-  const itemsVisibles = esMovil ? listaBase : pistas;
+  const listaRotada = [
+    ...listaBase.slice(indiceInicio),
+    ...listaBase.slice(0, indiceInicio),
+  ];
+  const pistas = [...listaRotada, ...listaRotada];
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 768px)");
-    const actualizarVista = (event) => setEsMovil(event.matches);
-    mediaQuery.addEventListener("change", actualizarVista);
-    return () => mediaQuery.removeEventListener("change", actualizarVista);
-  }, []);
-
-  useEffect(() => {
-    const movimientoReducido = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (!esMovil || movimientoReducido) return undefined;
-
-    const timer = window.setInterval(() => {
-      if (touchActiveRef.current || !viewportRef.current) return;
-
-      const viewport = viewportRef.current;
-      const slides = Array.from(
-        viewport.querySelectorAll(".isamar-hero-loop__slide")
-      );
-      if (slides.length < 2) return;
-
-      const viewportRect = viewport.getBoundingClientRect();
-      const centroViewport = viewportRect.left + viewport.clientWidth / 2;
-      let indiceActual = 0;
-      let distanciaMenor = Number.POSITIVE_INFINITY;
-
-      slides.forEach((slide, index) => {
-        const rect = slide.getBoundingClientRect();
-        const distancia = Math.abs(rect.left + rect.width / 2 - centroViewport);
-        if (distancia < distanciaMenor) {
-          distanciaMenor = distancia;
-          indiceActual = index;
-        }
-      });
-
-      const siguiente = slides[(indiceActual + 1) % slides.length];
-      const rectSiguiente = siguiente.getBoundingClientRect();
-      const left =
-        viewport.scrollLeft +
-        rectSiguiente.left -
-        viewportRect.left -
-        (viewport.clientWidth - rectSiguiente.width) / 2;
-
-      viewport.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-    }, 4500);
-
-    return () => window.clearInterval(timer);
-  }, [esMovil, listaBase.length]);
-
-  useEffect(
-    () => () => window.clearTimeout(resumeTouchTimerRef.current),
-    []
-  );
-
-  const pausarMientrasSeDesliza = () => {
-    touchActiveRef.current = true;
-    window.clearTimeout(resumeTouchTimerRef.current);
+  const moverGaleria = (direccion) => {
+    setIndiceInicio((actual) =>
+      (actual + direccion + listaBase.length) % listaBase.length
+    );
   };
 
-  const reanudarDespuesDelDeslizamiento = () => {
-    window.clearTimeout(resumeTouchTimerRef.current);
-    resumeTouchTimerRef.current = window.setTimeout(() => {
-      touchActiveRef.current = false;
-    }, 2200);
+  const iniciarDeslizamiento = (event) => {
+    touchStartXRef.current = event.touches[0]?.clientX ?? null;
+  };
+
+  const terminarDeslizamiento = (event) => {
+    if (touchStartXRef.current === null) return;
+    const touchX = event.changedTouches[0]?.clientX;
+    if (touchX === undefined) {
+      touchStartXRef.current = null;
+      return;
+    }
+    const distancia = touchX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(distancia) < 40) return;
+    moverGaleria(distancia < 0 ? 1 : -1);
   };
 
   return (
     <div className="isamar-hero__visual">
       <div
-        ref={viewportRef}
         className="isamar-hero-loop"
         role="region"
-        aria-label="Galería de piezas ISAMAR. Desliza horizontalmente para ver las imágenes."
-        onTouchStart={pausarMientrasSeDesliza}
-        onTouchEnd={reanudarDespuesDelDeslizamiento}
-        onTouchCancel={reanudarDespuesDelDeslizamiento}
+        aria-label="Galería en movimiento continuo de piezas ISAMAR. Desliza o usa los controles para cambiar la imagen."
+        onTouchStart={iniciarDeslizamiento}
+        onTouchEnd={terminarDeslizamiento}
+        onTouchCancel={() => {
+          touchStartXRef.current = null;
+        }}
       >
-        <div className="isamar-hero-loop__track">
-          {itemsVisibles.map((item, idx) => {
+        <div
+          key={indiceInicio}
+          className="isamar-hero-loop__track"
+          aria-live="off"
+        >
+          {pistas.map((item, idx) => {
             const urlPrincipal = resolveAssetUrl(item.src);
             const urlRespaldo = resolveAssetUrl(item.fallback);
             return (
@@ -161,6 +121,24 @@ export default function HeroInfiniteLoop({ imagenDestacada }) {
               </figure>
             );
           })}
+        </div>
+        <div className="isamar-hero-loop__controls">
+          <button
+            type="button"
+            className="isamar-hero-loop__control"
+            aria-label="Mostrar imagen anterior"
+            onClick={() => moverGaleria(-1)}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className="isamar-hero-loop__control"
+            aria-label="Mostrar imagen siguiente"
+            onClick={() => moverGaleria(1)}
+          >
+            ›
+          </button>
         </div>
       </div>
     </div>
