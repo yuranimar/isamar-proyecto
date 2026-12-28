@@ -140,16 +140,46 @@
   }
 }
 
+@media (max-width: 768px) {
+  .isamar-hero-loop {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+  }
+
+  .isamar-hero-loop::-webkit-scrollbar {
+    display: none;
+  }
+
+  .isamar-hero-loop__track {
+    width: max-content;
+    padding-right: 16px;
+    animation: none;
+  }
+
+  .isamar-hero-loop__slide {
+    scroll-snap-align: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .isamar-hero-loop__track {
     animation: none;
-    flex-wrap: wrap;
-    width: 100%;
-    padding-left: 0;
-    justify-content: center;
   }
 
   .isamar-hero__stitch {
     transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 769px) {
+  .isamar-hero-loop__track {
+    flex-wrap: wrap;
+    width: 100%;
+    padding-left: 0;
+    justify-content: center;
   }
 }

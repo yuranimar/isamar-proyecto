@@ -4,15 +4,16 @@ import { resolveAssetUrl } from "../utils/assetUrl";
 import "./EditorialFooter.css";
 
 const ENLACES_FOOTER = [
-  { href: "#inicio", label: "Inicio" },
-  { href: "#catalogo", label: "Tienda" },
-  { href: "#detalles", label: "Nosotros" },
-  { href: "#footer-isamar", label: "Contacto" },
+  { href: "#inicio", label: "Inicio", vista: "tienda", ancla: "inicio" },
+  { href: "#catalogo", label: "Tienda", vista: "tienda", ancla: "catalogo" },
+  { href: "#nosotros", label: "Nosotros", vista: "nosotros", ancla: "top" },
+  { href: "#contacto", label: "Contacto", vista: "contacto", ancla: "top" },
 ];
 
 export default function EditorialFooter({
   texturaSrc,
-  whatsappNumero = "573046523327",
+  whatsappNumero = "573215466617",
+  onNavegarSeccion,
 }) {
   const [scrolled, setScrolled] = useState(false);
   const footerRef = useRef(null);
@@ -201,7 +202,16 @@ export default function EditorialFooter({
             <ul className="isamar-footer__links">
               {ENLACES_FOOTER.map((item) => (
                 <li key={item.href} className="isamar-footer__nav-item">
-                  <a href={item.href}>{item.label}</a>
+                  <a
+                    href={item.href}
+                    onClick={(event) => {
+                      if (!onNavegarSeccion) return;
+                      event.preventDefault();
+                      onNavegarSeccion(item.vista, item.ancla);
+                    }}
+                  >
+                    {item.label}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -211,7 +221,9 @@ export default function EditorialFooter({
 
           <div className="isamar-footer__social">
             <a
-              href="#footer-isamar"
+              href="https://www.instagram.com/isabellmartinezc/"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Instagram de ISAMAR"
               title="Instagram"
               className="isamar-footer__social-link"
@@ -224,7 +236,9 @@ export default function EditorialFooter({
             </a>
 
             <a
-              href="#footer-isamar"
+              href="https://www.tiktok.com/@isabellmartinezc"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="TikTok de ISAMAR"
               title="TikTok"
               className="isamar-footer__social-link"

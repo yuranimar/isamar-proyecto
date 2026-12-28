@@ -15,7 +15,7 @@ import "./sections/EditorialNosotrosContacto.css";
 
 const STORAGE_KEY = "isamar_bolsito_v1";
 const WHATSAPP_NUMERO =
-  import.meta.env.VITE_WHATSAPP_NUMERO || "573046523327";
+  import.meta.env.VITE_WHATSAPP_NUMERO || "573215466617";
 
 export default function App() {
   const [productos, setProductos] = useState([]);
@@ -854,7 +854,7 @@ export default function App() {
               <div className="isamar-contact-card">
                 <span className="isamar-contact-card__eyebrow">Canal de atención</span>
                 <h2 className="isamar-contact-card__title">WhatsApp</h2>
-                <p className="isamar-contact-card__number">+57 304 652 3327</p>
+                <p className="isamar-contact-card__number">+57 321 546 6617</p>
                 <p className="isamar-contact-card__description">
                   Escríbenos directamente para consultar productos, disponibilidad y pedidos.
                 </p>
@@ -939,6 +939,7 @@ export default function App() {
         logoSrc="/assets/galeria/01_Logos/logo_isamar_principal.jpeg"
         texturaSrc={configTienda?.imagen_footer_url || "/assets/galeria/bolso_tejido_elegancia/bolso_tejido_elegancia_borgona.jpeg"}
         whatsappNumero={WHATSAPP_NUMERO}
+        onNavegarSeccion={manejarNavegacionSeccion}
       />
 
       <ProductDetailModal
